@@ -76,7 +76,7 @@ function signal(active) {
   playing = active;
   try {
     sdk?.game[active ? "gameplayStart" : "gameplayStop"]();
-  } catch {}
+  } catch { }
 }
 if (
   /^https?:$/.test(location.protocol) &&
@@ -123,7 +123,7 @@ function ad(kind, success, failure) {
   }
   try {
     sdk.ad.requestAd(kind, {
-      adStarted: () => {},
+      adStarted: () => { },
       adFinished: () => finish(true),
       adError: () => finish(false),
     });
@@ -133,7 +133,7 @@ function ad(kind, success, failure) {
 }
 function reward(label, fn) {
   return available()
-    ? btn("Watch ad • " + label, () => ad("rewarded", fn, () => {}))
+    ? btn("Watch ad • " + label, () => ad("rewarded", fn, () => { }))
     : "";
 }
 function tone(hz = 240, len = 0.09, kind = "triangle", vol = 0.05) {
@@ -227,24 +227,24 @@ function home() {
     '<div class="shade"></div><div class="home"><small>◆ &nbsp; Northern Rail &nbsp; / &nbsp; V3 / Iron Run</small><h1>The Last<span>Train</span></h1><div class="sub">END OF THE LINE</div><p>1,000 km to Sanctuary.<br>Hold the line from the roof.</p>' +
     (resume
       ? btn(
-          "Continue • " + Math.floor(resume.km) + " km <span>→</span>",
-          () => {
-            g = resume;
-            play();
-          },
-          "primary",
-        )
+        "Continue • " + Math.floor(resume.km) + " km <span>→</span>",
+        () => {
+          g = resume;
+          play();
+        },
+        "primary",
+      )
       : "") +
     btn(
       "Start expedition <span>→</span>",
       () =>
         resume
           ? modal(
-              "confirm",
-              "Replace expedition?",
-              () => btn("Start new run", start, "primary"),
-              home,
-            )
+            "confirm",
+            "Replace expedition?",
+            () => btn("Start new run", start, "primary"),
+            home,
+          )
           : start(),
       resume ? "" : "primary",
     ) +
@@ -325,20 +325,20 @@ function depot() {
           "Level " + meta.bonus + " / 8",
           meta.tokens < 12 || meta.bonus >= 8,
         ) +
-          btn(
-            "Paint • " + ["Oxide", "Marine", "Olive", "Dune"][meta.paint],
-            () => {
-              meta.paint = (meta.paint + 1) % 4;
-              save();
-              depot();
-            },
-          ) +
-          btn("Records & codex", codex) +
-          (scoreService ? btn("Standings", () => scoreboard()) : "") +
-          reward("Silver paint for one run", () => {
-            loanPaint = 0xb6b9bc;
-            notify("Silver paint ready for the next run");
-          }),
+        btn(
+          "Paint • " + ["Oxide", "Marine", "Olive", "Dune"][meta.paint],
+          () => {
+            meta.paint = (meta.paint + 1) % 4;
+            save();
+            depot();
+          },
+        ) +
+        btn("Records & codex", codex) +
+        (scoreService ? btn("Standings", () => scoreboard()) : "") +
+        reward("Silver paint for one run", () => {
+          loanPaint = 0xb6b9bc;
+          notify("Silver paint ready for the next run");
+        }),
       ),
     home,
   );
@@ -355,14 +355,14 @@ async function scoreboard(post = false) {
       scoreService,
       post
         ? {
-            method: "POST",
-            body: JSON.stringify({
-              number: meta.number,
-              km: Math.floor(g.km),
-              kills: g.kills,
-              mode: g.mode,
-            }),
-          }
+          method: "POST",
+          body: JSON.stringify({
+            number: meta.number,
+            km: Math.floor(g.km),
+            kills: g.kills,
+            mode: g.mode,
+          }),
+        }
         : {},
     );
     if (!result.ok) throw Error();
@@ -458,8 +458,8 @@ function person(i) {
 function car(t) {
   let max = Math.round(
     (t === -1 ? 230 : 112) *
-      (1 + meta.bonus * 0.05) *
-      (g.engine === 1 ? 1.5 : 1),
+    (1 + meta.bonus * 0.05) *
+    (g.engine === 1 ? 1.5 : 1),
   );
   return { t, max, hp: max, cd: 0, fire: 0, jam: 0 };
 }
@@ -538,7 +538,7 @@ function start() {
   tone(142, 0.8, "sawtooth");
 }
 const count = (t) =>
-    g.cars.filter((c) => c.t === t && c.hp > 0 && c.jam <= 0).length,
+  g.cars.filter((c) => c.t === t && c.hp > 0 && c.jam <= 0).length,
   job = (j) => g.crew.some((p) => p.job === j && p.hp > 15),
   trait = (i) => g.crew.filter((p) => p.trait === i).length,
   perk = (i) => g.perks[i] || 0;
@@ -620,62 +620,62 @@ function rebuild() {
             "",
             g.scrap < 10 || (c.hp >= c.max && !c.fire),
           ) +
+          btn(
+            "Armour • 22",
+            () => {
+              g.scrap -= 22;
+              c.max += 35;
+              heal(c, 35);
+              rebuild();
+            },
+            "",
+            "",
+            g.scrap < 22,
+          ) +
+          list([-1, 1], (d) =>
             btn(
-              "Armour • 22",
+              d < 0 ? "← Move" : "Move →",
               () => {
-                g.scrap -= 22;
-                c.max += 35;
-                heal(c, 35);
+                let j = sel + d;
+                g.cars[sel] = g.cars[j];
+                g.cars[j] = c;
+                for (let p of g.crew) {
+                  if (p.post === j) p.post = sel;
+                  else if (p.post === sel) p.post = j;
+                }
+                sel = j;
                 rebuild();
               },
               "",
               "",
-              g.scrap < 22,
-            ) +
-            list([-1, 1], (d) =>
-              btn(
-                d < 0 ? "← Move" : "Move →",
-                () => {
-                  let j = sel + d;
-                  g.cars[sel] = g.cars[j];
-                  g.cars[j] = c;
-                  for (let p of g.crew) {
-                    if (p.post === j) p.post = sel;
-                    else if (p.post === sel) p.post = j;
-                  }
-                  sel = j;
-                  rebuild();
-                },
-                "",
-                "",
-                sel === 0 || sel + d < 1 || sel + d >= g.cars.length,
-              ),
-            ) +
-            btn(
-              "Detach tail",
-              () =>
-                modal(
-                  "detach",
-                  "Cut loose " + (g.cars.length - sel) + " cars?",
-                  () =>
-                    "<p>All crew stationed here and farther back will be lost with the cars.</p>" +
-                    btn(
-                      "Release coupling",
-                      () => {
-                        g.cars.splice(sel);
-                        g.crew = g.crew.filter((p) => p.post < sel);
-                        if (!g.crew.length) return end("No crew remaining");
-                        sel = 0;
-                        rebuild();
-                      },
-                      "danger",
-                    ),
-                  rebuild,
-                ),
-              "danger",
-              "",
-              !sel,
+              sel === 0 || sel + d < 1 || sel + d >= g.cars.length,
             ),
+          ) +
+          btn(
+            "Detach tail",
+            () =>
+              modal(
+                "detach",
+                "Cut loose " + (g.cars.length - sel) + " cars?",
+                () =>
+                  "<p>All crew stationed here and farther back will be lost with the cars.</p>" +
+                  btn(
+                    "Release coupling",
+                    () => {
+                      g.cars.splice(sel);
+                      g.crew = g.crew.filter((p) => p.post < sel);
+                      if (!g.crew.length) return end("No crew remaining");
+                      sel = 0;
+                      rebuild();
+                    },
+                    "danger",
+                  ),
+                rebuild,
+              ),
+            "danger",
+            "",
+            !sel,
+          ),
         ) +
         "<h3>Operations</h3>" +
         row(
@@ -692,76 +692,76 @@ function rebuild() {
         ) +
         (tab === 4
           ? grid(
-              list(
-                g.crew,
-                (p, i) =>
-                  "<div><b>" +
-                  p.name +
-                  " • L" +
-                  (1 + Math.floor(p.xp / 10)) +
-                  "</b><em>" +
-                  jobs[p.job] +
-                  " / " +
-                  traits[p.trait] +
-                  "<br>" +
-                  Math.ceil(p.hp) +
-                  " HP • car " +
-                  (p.post + 1) +
-                  "</em>" +
-                  row(
-                    btn("Assign", () => {
-                      p.post = sel;
-                      rebuild();
-                    }) +
-                      btn(
-                        "Heal",
-                        () => {
-                          g.med--;
-                          p.hp = Math.min(100, p.hp + (job(1) ? 70 : 50));
-                          rebuild();
-                        },
-                        "",
-                        "",
-                        g.med < 1 || p.hp >= 100,
-                      ) +
-                      btn(
-                        "Lead",
-                        () => {
-                          g.crew.splice(i, 1);
-                          g.crew.unshift(p);
-                          rebuild();
-                        },
-                        i === 0 ? "selected" : "",
-                      ),
-                  ) +
-                  "</div>",
-              ),
-            )
-          : grid(
-              list(coaches, ([name, cost, w, info], i) => {
-                if ((i < 8 ? 0 : i < 14 ? 1 : i < 20 ? 2 : 3) !== tab)
-                  return "";
-                let lock = i === 24 && g.research < 1;
-                return btn(
-                  name + " • " + cost,
-                  () => {
-                    g.scrap -= cost;
-                    g.cars.push(car(i));
-                    sel = g.cars.length - 1;
-                    tone(166, 0.36);
+            list(
+              g.crew,
+              (p, i) =>
+                "<div><b>" +
+                p.name +
+                " • L" +
+                (1 + Math.floor(p.xp / 10)) +
+                "</b><em>" +
+                jobs[p.job] +
+                " / " +
+                traits[p.trait] +
+                "<br>" +
+                Math.ceil(p.hp) +
+                " HP • car " +
+                (p.post + 1) +
+                "</em>" +
+                row(
+                  btn("Assign", () => {
+                    p.post = sel;
                     rebuild();
-                  },
-                  "",
-                  info +
-                    " • " +
-                    (w < 0 ? "+" : "−") +
-                    Math.abs(w) +
-                    " power" +
-                    (lock ? " • Research first" : ""),
-                  lock || g.scrap < cost || g.cars.length >= limit(),
-                );
-              }),
-            )) +
+                  }) +
+                  btn(
+                    "Heal",
+                    () => {
+                      g.med--;
+                      p.hp = Math.min(100, p.hp + (job(1) ? 70 : 50));
+                      rebuild();
+                    },
+                    "",
+                    "",
+                    g.med < 1 || p.hp >= 100,
+                  ) +
+                  btn(
+                    "Lead",
+                    () => {
+                      g.crew.splice(i, 1);
+                      g.crew.unshift(p);
+                      rebuild();
+                    },
+                    i === 0 ? "selected" : "",
+                  ),
+                ) +
+                "</div>",
+            ),
+          )
+          : grid(
+            list(coaches, ([name, cost, w, info], i) => {
+              if ((i < 8 ? 0 : i < 14 ? 1 : i < 20 ? 2 : 3) !== tab)
+                return "";
+              let lock = i === 24 && g.research < 1;
+              return btn(
+                name + " • " + cost,
+                () => {
+                  g.scrap -= cost;
+                  g.cars.push(car(i));
+                  sel = g.cars.length - 1;
+                  tone(166, 0.36);
+                  rebuild();
+                },
+                "",
+                info +
+                " • " +
+                (w < 0 ? "+" : "−") +
+                Math.abs(w) +
+                " power" +
+                (lock ? " • Research first" : ""),
+                lock || g.scrap < cost || g.cars.length >= limit(),
+              );
+            }),
+          )) +
         row(
           btn(
             "Craft ammo +10% • 18",
@@ -774,18 +774,18 @@ function rebuild() {
             "Needs workshop",
             !count(8) || g.scrap < 18,
           ) +
-            btn(
-              "Research +15% • 24",
-              () => {
-                g.research++;
-                g.scrap -= 24;
-                rebuild();
-              },
-              "",
-              "Needs laboratory",
-              !count(20) || g.scrap < 24,
-            ) +
-            btn("Back to rails", play, "primary"),
+          btn(
+            "Research +15% • 24",
+            () => {
+              g.research++;
+              g.scrap -= 24;
+              rebuild();
+            },
+            "",
+            "Needs laboratory",
+            !count(20) || g.scrap < 24,
+          ) +
+          btn("Back to rails", play, "primary"),
         )
       );
     },
@@ -815,24 +815,24 @@ function pause() {
       " rescued</p>" +
       row(
         btn("Resume", play, "primary") +
-          btn("Field manual", () => manual(pause)) +
-          btn("Save & exit", () => {
-            save();
-            home();
-          }) +
-          btn("End expedition", () =>
-            modal(
-              "abandon",
-              "Retire this train?",
-              () =>
-                btn(
-                  "Bank tokens and retire",
-                  () => end("Retired from service"),
-                  "danger",
-                ),
-              pause,
-            ),
+        btn("Field manual", () => manual(pause)) +
+        btn("Save & exit", () => {
+          save();
+          home();
+        }) +
+        btn("End expedition", () =>
+          modal(
+            "abandon",
+            "Retire this train?",
+            () =>
+              btn(
+                "Bank tokens and retire",
+                () => end("Retired from service"),
+                "danger",
+              ),
+            pause,
           ),
+        ),
       ),
     play,
   );
@@ -984,18 +984,18 @@ function abilities() {
       ) +
       (g.boss && [4, 8].includes(g.region % 10)
         ? btn(
-            "Send boarding squad",
-            board,
-            "",
-            "Second crew member takes 22 damage",
-            g.boarded === g.region || g.crew.length < 2,
-          )
+          "Send boarding squad",
+          board,
+          "",
+          "Second crew member takes 22 damage",
+          g.boarded === g.region || g.crew.length < 2,
+        )
         : "") +
       (g.fuel < 20 && g.clock > 60
         ? reward("Emergency fuel", () => {
-            g.fuel += 35;
-            play();
-          })
+          g.fuel += 35;
+          play();
+        })
         : "") +
       "<p>Shared cooldown • " +
       Math.ceil(g.ability) +
@@ -1038,10 +1038,10 @@ function refresh() {
     (g.boss
       ? "BLOCKADE"
       : "WAVE " +
-        g.round +
-        " / " +
-        (g.enemies.length + g.pending.length) +
-        " HOSTILES") +
+      g.round +
+      " / " +
+      (g.enemies.length + g.pending.length) +
+      " HOSTILES") +
     "</small><b>" +
     arrow +
     " " +
@@ -1125,11 +1125,11 @@ function level(rare = false) {
           let [x, d, t] = perks[i];
           return btn(
             '<span style="color:' +
-              ["#eee", "#8edba5", "#7fbbef", "#d9a4ff", "#ffbe52"][t] +
-              '">' +
-              ["Common", "Uncommon", "Rare", "Epic", "Legendary"][t] +
-              "</span><br>" +
-              x,
+            ["#eee", "#8edba5", "#7fbbef", "#d9a4ff", "#ffbe52"][t] +
+            '">' +
+            ["Common", "Uncommon", "Rare", "Epic", "Legendary"][t] +
+            "</span><br>" +
+            x,
             () => {
               play();
               grant(i);
@@ -1142,10 +1142,10 @@ function level(rare = false) {
       ) +
       (g.clock > 60
         ? reward("Reroll", () => level(rare)) +
-          reward("Supply crate", () => {
-            g.scrap += 32;
-            play();
-          })
+        reward("Supply crate", () => {
+          g.scrap += 32;
+          play();
+        })
         : ""),
     null,
     "Level " + g.level + " / Signal received",
@@ -1192,13 +1192,13 @@ function spawn(kind, lane = 0, boss = false) {
   let life = boss
     ? 740 + g.region * 210
     : (kind === "heavy"
-        ? 138
-        : kind === "bike"
-          ? 62
-          : kind === "runner"
-            ? 44
-            : 52) *
-      (1 + 0.115 * g.region);
+      ? 138
+      : kind === "bike"
+        ? 62
+        : kind === "runner"
+          ? 44
+          : 52) *
+    (1 + 0.115 * g.region);
   let e = {
     kind,
     id: uid(),
@@ -1249,8 +1249,8 @@ function place(e) {
       : e.kind === "runner"
         ? 5.02
         : (g.sector === 4 ? 14 : 6.45) +
-          Math.sin(t * 1.6 + i) * 1.1 +
-          (e.boss ? 1.8 : 0);
+        Math.sin(t * 1.6 + i) * 1.1 +
+        (e.boss ? 1.8 : 0);
   if (e.kind === "bike") {
     e.x += Math.sin(i + t * 0.8) * 4;
     e.z = Math.sign(e.z) * 8.4;
@@ -1409,7 +1409,7 @@ function fire(dt) {
         t > 0 &&
         t < (gun === 1 ? 18 : 75) &&
         Math.hypot(x - t * dx, y - t * dy, z - t * dz) <
-          r + t * (gun === 1 ? 0.23 : 0.014)
+        r + t * (gun === 1 ? 0.23 : 0.014)
       );
     })
     .sort((a, b) => dist(a, h) - dist(b, h))
@@ -1430,12 +1430,12 @@ function fire(dt) {
     strike(
       e,
       [30, 99, 163][gun] *
-        (h.boost ? 2 : 1) *
-        (1 +
-          g.craft * 0.1 +
-          perk(1) * 0.18 +
-          perk(8) * 0.35 +
-          g.research * 0.1),
+      (h.boost ? 2 : 1) *
+      (1 +
+        g.craft * 0.1 +
+        perk(1) * 0.18 +
+        perk(8) * 0.35 +
+        g.research * 0.1),
       X,
       Z,
       color,
@@ -1571,8 +1571,8 @@ function waves(dt) {
     g.hero.missions++;
     const payout = Math.ceil(
       ((g.clean ? 17 : 9) + count(22) * 6) *
-        (g.engine === 3 ? 2 : 1) *
-        (1 + 0.25 * perk(5)),
+      (g.engine === 3 ? 2 : 1) *
+      (1 + 0.25 * perk(5)),
     );
     g.scrap += payout;
     g.fuel = Math.min(100, g.fuel + 7 + count(23) * 4);
@@ -1587,9 +1587,9 @@ function waves(dt) {
       meta.awards.push("Perfect defence");
     notify(
       (g.clean ? "Perfect defence" : "Sector cleared") +
-        " • +" +
-        payout +
-        " scrap",
+      " • +" +
+      payout +
+      " scrap",
     );
     g.wave = 2.1;
   }
@@ -1647,10 +1647,10 @@ function cleared() {
           "Attach their missile car",
           g.cars.length >= limit(),
         ) +
-          btn("Strip the engine", () => {
-            g.scrap += 80;
-            level(true);
-          }),
+        btn("Strip the engine", () => {
+          g.scrap += 80;
+          level(true);
+        }),
       ),
     );
   level(true);
@@ -1677,13 +1677,13 @@ function end(reason, win = false) {
   let km = Math.floor(g.km),
     score = Math.floor(
       km / 6 +
-        g.kills / 16 +
-        g.hero.missions * 5 +
-        Math.floor(g.hero.best / 5) +
-        g.rescues * 3 +
-        g.region * 8 +
-        g.rare * 2 +
-        (win ? 25 : 0),
+      g.kills / 16 +
+      g.hero.missions * 5 +
+      Math.floor(g.hero.best / 5) +
+      g.rescues * 3 +
+      g.region * 8 +
+      g.rare * 2 +
+      (win ? 25 : 0),
     );
   meta.tokens += score;
   meta.best = Math.max(meta.best, km);
@@ -1736,15 +1736,15 @@ function end(reason, win = false) {
               : start(),
           "primary",
         ) +
-          btn("Main menu", home) +
-          (scoreService ? btn("Post score", () => scoreboard(true)) : "") +
-          (g.clock > 60 && score
-            ? reward("Double tokens", () => {
-                meta.tokens += score;
-                save();
-                home();
-              })
-            : ""),
+        btn("Main menu", home) +
+        (scoreService ? btn("Post score", () => scoreboard(true)) : "") +
+        (g.clock > 60 && score
+          ? reward("Double tokens", () => {
+            meta.tokens += score;
+            save();
+            home();
+          })
+          : ""),
       ),
     null,
     win ? "Signal confirmed" : "Expedition over",
@@ -1790,39 +1790,39 @@ function systems(dt) {
     (count(18) && p ? 0.75 : 1);
   g.food = clamp(
     g.food +
-      dt *
-        ((p ? count(15) * 0.32 : 0) *
-          (g.cars.some((c, i) => c.t === 15 && near(i, 18)) ? 1.4 : 1) -
-          demand),
+    dt *
+    ((p ? count(15) * 0.32 : 0) *
+      (g.cars.some((c, i) => c.t === 15 && near(i, 18)) ? 1.4 : 1) -
+      demand),
     0,
     200,
   );
   let noisy = g.cars.some((c, i) => c.t === 17 && (near(i, 13) || near(i, 9)));
   g.morale = clamp(
     g.morale +
-      dt *
-        (count(19) * 0.6 +
-          trait(2) * 0.02 -
-          (noisy ? 0.4 : 0) -
-          (dark() ? trait(6) * 0.12 : 0) -
-          (g.food ? 0 : 1) -
-          trait(11) * 0.03),
+    dt *
+    (count(19) * 0.6 +
+      trait(2) * 0.02 -
+      (noisy ? 0.4 : 0) -
+      (dark() ? trait(6) * 0.12 : 0) -
+      (g.food ? 0 : 1) -
+      trait(11) * 0.03),
     10,
     100,
   );
   g.crew.forEach(
     (q) =>
-      (q.hp = Math.min(
-        100,
-        q.hp +
-          dt *
-            ((p ? count(14) : 0) *
-              (g.cars.some((car, i) => car.t === 14 && near(i, 17))
-                ? 1.1
-                : 0.52) -
-              (g.food ? 0 : 0.65) -
-              (area === 4 ? 0.09 : 0)),
-      )),
+    (q.hp = Math.min(
+      100,
+      q.hp +
+      dt *
+      ((p ? count(14) : 0) *
+        (g.cars.some((car, i) => car.t === 14 && near(i, 17))
+          ? 1.1
+          : 0.52) -
+        (g.food ? 0 : 0.65) -
+        (area === 4 ? 0.09 : 0)),
+    )),
   );
   g.crew = g.crew.filter((q) => q.hp > 0);
   if (!g.crew.length) return;
@@ -1901,8 +1901,8 @@ canvas.onpointerdown = (e) => {
   if (e.button !== 0) return;
   if (e.pointerType === "mouse" && !document.pointerLockElement) {
     try {
-      canvas.requestPointerLock?.()?.catch(() => {});
-    } catch {}
+      canvas.requestPointerLock?.()?.catch(() => { });
+    } catch { }
   }
   held = true;
   g.hero.turn = 0;

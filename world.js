@@ -573,9 +573,9 @@ function human(k) {
         ? 0xffb32e
         : 0x73abab
       : [
-          0x843727, 0x644039, 0x71843d, 0x582c21, 0xe45923, 0x403941, 0x674237,
-          0x277677, 0xb98555, 0x493e4e,
-        ][k % 10];
+        0x843727, 0x644039, 0x71843d, 0x582c21, 0xe45923, 0x403941, 0x674237,
+        0x277677, 0xb98555, 0x493e4e,
+      ][k % 10];
   return model("p" + k, () => {
     for (let a of [-1, 1]) {
       box(a * 0.15, 0.27, 0, 0.19, 0.54, 0.23, black, a * 0.13);
@@ -821,7 +821,7 @@ function markers(g) {
       let lift = Math.min(
         14,
         (e.boss ? 285 : 113) /
-          Math.max(1, cam.position.distanceTo(new V(e.x, e.y, e.z))),
+        Math.max(1, cam.position.distanceTo(new V(e.x, e.y, e.z))),
       );
       html +=
         '<div class="foe" style="left:' +
@@ -879,10 +879,10 @@ export function draw(g, menu, dt, time, build) {
   travel += dt * (menu ? 3 : g.velocity * 2.35);
   blocks.forEach(
     (m, i) =>
-      (m.position.x =
-        ((((i * 16 - travel - (g.hero?.x || 0)) % 128) + 128) % 128) -
-        64 +
-        (g.hero?.x || 0)),
+    (m.position.x =
+      ((((i * 16 - travel - (g.hero?.x || 0)) % 128) + 128) % 128) -
+      64 +
+      (g.hero?.x || 0)),
   );
   hills.position.x = Math.sin(travel * 0.008) * 6;
 
@@ -908,7 +908,7 @@ export function draw(g, menu, dt, time, build) {
     );
     cam.rotateZ(
       (Math.sin(travel * 0.089) * 0.008 + Math.cos(travel * 0.41) * 0.003) *
-        (1 - h.zoom),
+      (1 - h.zoom),
     );
     cam.fov =
       69 +

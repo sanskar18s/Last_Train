@@ -4,12 +4,12 @@ const font = (name) =>
   "data:font/woff2;base64," +
   fs.readFileSync(
     "node_modules/@fontsource/" +
-      name +
-      "/files/" +
-      name +
-      "-latin-" +
-      (name.startsWith("bar") ? 700 : 400) +
-      "-normal.woff2",
+    name +
+    "/files/" +
+    name +
+    "-latin-" +
+    (name.startsWith("bar") ? 700 : 400) +
+    "-normal.woff2",
     "base64",
   );
 const code = es.buildSync({
@@ -30,9 +30,9 @@ fs.writeFileSync(
 fs.appendFileSync(
   "dist/index.html",
   "\n<!--\n" +
-    fs
-      .readdirSync("licenses")
-      .map((name) => name + "\n" + fs.readFileSync("licenses/" + name, "utf8"))
-      .join("\n") +
-    "\n-->",
+  fs
+    .readdirSync("licenses")
+    .map((name) => name + "\n" + fs.readFileSync("licenses/" + name, "utf8"))
+    .join("\n") +
+  "\n-->",
 );

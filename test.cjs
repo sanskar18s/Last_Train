@@ -2,26 +2,26 @@ const fs = require("fs"),
   vm = require("vm"),
   assert = require("node:assert/strict");
 const state = {},
-  stub = { classList: { toggle() {} } };
+  stub = { classList: { toggle() { } } };
 let ctx = {
   console,
   assert,
   window: {},
   location: { protocol: "file:" },
-  requestAnimationFrame() {},
+  requestAnimationFrame() { },
   performance,
   document: {
     getElementById: () => stub,
     querySelector: () => stub,
     querySelectorAll: () => [],
   },
-  shot() {},
+  shot() { },
   localStorage: { getItem: (k) => state[k], setItem: (k, v) => (state[k] = v) },
 };
 vm.runInNewContext(
   fs.readFileSync("data.js", "utf8").replaceAll("export ", "") +
-    fs.readFileSync("game.js", "utf8").replace(/^import [^;]+;/gm, "") +
-    `
+  fs.readFileSync("game.js", "utf8").replace(/^import [^;]+;/gm, "") +
+  `
 start();g.seed=199
 assert.equal(g.round,1);assert.equal(g.enemies.length,3)
 quick();held=true;fire(.02);assert(g.hero.hit>0)
@@ -50,4 +50,4 @@ for(let i=0;i<7000&&g.region===0;i++){
 }
 console.log('First region',g.km,'km',g.kills,'kills',g.hero.missions,'waves',screen)
 assert.equal(g.region,1)
-`,ctx)
+`, ctx)

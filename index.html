@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>The Last Train • End of the Line</title><style>
+@font-face{font-family:Bar;src:url(BAR)}
+@font-face{font-family:Mono;src:url(MONO)}
+*{box-sizing:border-box;touch-action:manipulation}
+body{margin:0;background:#151d20;color:#fff4db;font:14px Mono,monospace;overflow:hidden;user-select:none}
+canvas,#veil,#dust{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#veil,#dust{pointer-events:none;background:radial-gradient(ellipse,#10191c00 43%,#080e1466)}
+#dust{opacity:.09;mix-blend-mode:overlay}
+#ui{position:fixed;inset:0;pointer-events:none}
+button,.panel,.home,.ctrl,.tray{pointer-events:auto}
+button,h1,h2,h3,b{font-family:Bar,sans-serif;font-weight:normal;text-transform:uppercase;margin:0;line-height:1}
+button{font-size:18px;cursor:pointer;padding:12px 17px;letter-spacing:1px;color:inherit;background:#182327ef;border:1px solid #b9c9bf44;text-align:left;transition:.13s}
+button:hover,.selected{background:#334649;border-color:#ffcb80;color:#ffd281}
+button:disabled{opacity:.42;cursor:default}
+.primary,.primary:hover{background:#f6b653;color:#151e1e;border-color:#fec979}
+.primary:hover{background:#ffda87}
+.danger{color:#ff9071}
+.home{position:absolute;left:6.5vw;top:50%;transform:translateY(-50%);width:min(430px,84vw)}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,#080f13f5,#0b1419bf 25%,#17212700 66%),linear-gradient(0deg,#080f1388,transparent 35%)}
+h1{font-size:min(10.5vw,17vh);letter-spacing:-.035em;line-height:.82;color:#fff1d1;margin:20px 0 12px}
+h1 span{display:block;font-size:1.48em}
+.sub{color:#ffc16c;display:flex;align-items:center;gap:12px;font:clamp(17px,2vw,30px) Bar;letter-spacing:.25em;white-space:nowrap}
+.sub:before,.sub:after{content:'';height:2px;width:30px;background:#df9d4e}
+small,.tag{font:11px Mono;letter-spacing:1.5px;color:#ffc16c;text-transform:uppercase}
+.home p{margin:24px 0;font:14px/1.6 Mono;color:#e3e2d9}
+.home button{display:block;width:min(300px,80vw);margin:7px 0;padding:13px 18px;font-size:20px}
+.home button span{float:right}
+footer{position:absolute;bottom:4%;right:4%;letter-spacing:2px;font-size:11px}
+.scrim{position:absolute;inset:0;display:grid;place-items:center;background:#060e16a6;pointer-events:auto}
+.panel{width:min(860px,95vw);max-height:92dvh;overflow:auto;background:#111c20f7;border:1px solid #adb7ae55;border-top:3px solid #e1a558;padding:clamp(14px,3vw,34px);box-shadow:0 20px 70px #0007;scrollbar-color:#876747 #142028}
+h2{font-size:clamp(30px,4vw,52px);margin:8px 0 14px}
+h3{font-size:23px;color:#fcc079;margin:18px 0 10px}
+p{line-height:1.6;color:#ced8d6;margin:10px 0 16px}
+.row,.grid,.ctrl,.tray{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(218px,100%),1fr));align-items:stretch;margin:14px 0}
+.grid button{font-size:21px;line-height:1.1}
+em{font:12px/1.5 Mono;color:#c6d1cd;display:block;margin-top:6px;text-transform:none;letter-spacing:0}
+b{font-size:21px;letter-spacing:.5px}
+.right{float:right}
+.top,.ctrl,.tray,.objective,#msg,.boss{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.top{top:14px;display:flex;gap:2px}
+.stat,.objective,.boss{padding:8px 15px;background:#101a1eee;border-bottom:2px solid #526464}
+.stat small{display:block;margin-bottom:4px}
+.ctrl{bottom:15px;justify-content:center;width:100%}
+.tray{right:15px;left:auto;transform:none;top:14px}
+.objective{top:88px;font-size:12px;padding:7px 13px}
+.boss{top:125px;color:#ff956f}
+#msg{bottom:82px;text-shadow:1px 2px 3px black;font:22px Bar;letter-spacing:1px;white-space:normal;width:95%;text-align:center;pointer-events:none}
+meter{width:100%;height:10px;display:block;accent-color:#ffbb63}
+#stick{position:absolute;left:20px;bottom:72px;width:95px;height:95px;border-radius:50%;background:#121d2177;border:2px solid #fffc;pointer-events:auto;touch-action:none;display:grid;place-items:center}
+@media(pointer:fine){#stick{display:none}}
+@media(max-width:980px),(max-height:560px){
+.top{top:4px;left:5px;transform:none}.stat{padding:6px}.stat small,small{font-size:9px;letter-spacing:0}.stat b{font-size:16px}
+button{padding:9px;font-size:15px}.ctrl{bottom:5px;gap:3px}.tray{right:5px;top:5px}.objective{top:58px;font-size:10px}.boss{top:88px}#msg{bottom:110px;font-size:16px}
+.home button{padding:7px 14px;font-size:16px}.home p{margin:10px 0;font-size:11px}h1{margin:10px 0}.panel{font-size:12px}footer{display:none}}
+@media(max-width:620px){.top{width:100%;flex-wrap:wrap}.stat{padding:4px;flex:auto}.tray{top:50px}.objective{top:90px;white-space:normal;width:96%;text-align:center}.boss{top:135px}.home{top:56%}h1{font-size:19vw}.shade{background:linear-gradient(90deg,#071118ec,#10181e44)}}
+#world{cursor:crosshair}#combat{position:absolute;left:18px;bottom:82px;padding:12px 16px;background:#101a1ee6;border-left:3px solid #ffbf5a;min-width:166px}
+#combat b{display:block;margin:5px 0;font-size:24px}.railbar{height:3px;background:#45514f;margin:6px 0}.railbar i{display:block;background:#ffb850;height:100%}
+.ctrl{pointer-events:none}.ctrl button{pointer-events:auto}#msg{pointer-events:none;max-width:65vw}
+@media(max-width:1100px){.ctrl button{padding:9px;font-size:15px}.tray button{padding:8px}}
+@media(max-width:800px),(pointer:coarse){#combat{left:auto;right:8px;bottom:84px;min-width:0;padding:6px}#combat b{font-size:16px}#combat small{font-size:9px}.ctrl button{padding:7px;font-size:13px}#msg{bottom:130px;max-width:50vw}}
+#world{cursor:none}#stats,#combat,#task,#keys{position:absolute;background:linear-gradient(105deg,#101a1ef5,#142026cf);border-left:3px solid #ffb456;padding:11px 16px;pointer-events:none}
+#stats{left:2vw;top:3vh}#task{left:50%;transform:translateX(-50%);top:3vh;text-align:center;border:0;border-top:2px solid #fdad54;min-width:220px}
+#stats b,#task b,#combat b{display:block;margin:5px 0;letter-spacing:1px;font-size:24px}
+#task b{font-size:29px}#combat{left:2vw;right:auto;bottom:4vh;min-width:170px}
+#keys{left:50%;bottom:3vh;transform:translateX(-50%);white-space:nowrap;font:11px Mono;border:0}
+#keys strong{color:#fcbb58}
+#ret,#ret:before,#ret:after,#ret i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+#ret{width:32px;height:32px;filter:drop-shadow(0 1px 2px black)}
+#ret:before,#ret:after{content:"";background:linear-gradient(90deg,white 26%,transparent 26% 74%,white 74%);height:2px;width:32px}
+#ret:after{transform:translate(-50%,-50%) rotate(90deg)}
+#ret i{background:#ffcb4c;width:4px;height:4px;border-radius:50%}#ret.hit{transform:translate(-50%,-50%) rotate(45deg);filter:drop-shadow(0 0 3px red)}
+#damage,#scope,#marks{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse,transparent 50%,#cd2910)}
+#scope{background:radial-gradient(circle,transparent 30%,#000c 80%)}#marks{opacity:1;background:none;overflow:hidden}
+.foe,.edge{position:absolute;color:#ff7656;text-shadow:0 1px 3px black;font:15px Bar;text-align:center}.foe{transform:translate(-50%,-100%)}.foe div{width:42px;height:5px;background:#291c1ced;border:1px solid #351912}.foe i{background:#ff613f;display:block;height:100%}
+#msg{bottom:13vh;font-size:20px}.touch{display:none}.tray{top:3vh;right:2vw}
+@media(pointer:coarse){.touch{display:flex;position:absolute;right:5px;bottom:5px}.touch button{padding:7px}#keys{display:none}#stick{bottom:108px}#combat{bottom:8px}}
+@media(max-width:870px){#stats,#task,#combat{padding:6px;min-width:0}#stats b,#task b,#combat b{font-size:16px}#keys{display:none}#msg{font-size:15px}}
+@media(max-width:550px){#task{top:90px}#msg{bottom:22vh}}
+</style></head><body><canvas id="world"></canvas><div id="veil"></div><div id="dust"></div><div id="ui"><div class="home"><small>Northern Rail / 2087</small><h2>The Last Train</h2><p id="boot">Preparing the railway…</p></div></div><div id="msg"></div><script>window.addEventListener("error",()=>{const hint=document.querySelector("#boot");if(hint)hint.textContent="Unable to load the 3D railway. Open this file in Chrome or Edge with graphics acceleration and WebGL 2 enabled."})</script><script>/*GAME*/</script></body></html>

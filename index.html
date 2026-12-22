@@ -1,0 +1,796 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset=utf-8>
+    <meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111c20'/%3E%3Cpath fill='%23ffbb54' d='M7 5h18v17H7zM4 28l6-5h12l6 5z'/%3E%3Cpath fill='%23111c20' d='M10 8h12v6H10zM10 17h3v3h-3zM19 17h3v3h-3z'/%3E%3C/svg%3E">
+    <title>The Last Track • Crossfire</title>
+    <style>
+        @font-face {
+            font-family: Bar;
+            src: url(BAR)
+        }
+
+        @font-face {
+            font-family: Mono;
+            src: url(MONO)
+        }
+
+        * {
+            box-sizing: border-box;
+            touch-action: manipulation
+        }
+
+        body {
+            margin: 0;
+            background: #151d20;
+            color: #fff4db;
+            font: 14px Mono, monospace;
+            overflow: hidden;
+            user-select: none
+        }
+
+        canvas,
+        #veil,
+        #dust {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none
+        }
+
+        #veil,
+        #dust {
+            pointer-events: none;
+            background: radial-gradient(ellipse, #10191c00 43%, #080e1466)
+        }
+
+        #dust {
+            opacity: .09;
+            mix-blend-mode: overlay
+        }
+
+        #ui {
+            position: fixed;
+            inset: 0;
+            pointer-events: none
+        }
+
+        button,
+        .panel,
+        .home,
+        .ctrl,
+        .tray {
+            pointer-events: auto
+        }
+
+        button,
+        h1,
+        h2,
+        h3,
+        b {
+            font-family: Bar, sans-serif;
+            font-weight: normal;
+            text-transform: uppercase;
+            margin: 0;
+            line-height: 1
+        }
+
+        button {
+            font-size: 18px;
+            cursor: pointer;
+            padding: 12px 17px;
+            letter-spacing: 1px;
+            color: inherit;
+            background: #182327ef;
+            border: 1px solid #b9c9bf44;
+            text-align: left;
+            transition: .13s
+        }
+
+        button:hover,
+        .selected {
+            background: #334649;
+            border-color: #ffcb80;
+            color: #ffd281
+        }
+
+        button:disabled {
+            opacity: .42;
+            cursor: default
+        }
+
+        .primary,
+        .primary:hover {
+            background: #f6b653;
+            color: #151e1e;
+            border-color: #fec979
+        }
+
+        .primary:hover {
+            background: #ffda87
+        }
+
+        .danger {
+            color: #ff9071
+        }
+
+        .home {
+            position: absolute;
+            left: 6.5vw;
+            top: 50%;
+            transform: translateY(-50%);
+            width: min(430px, 84vw)
+        }
+
+        .shade {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, #080f13f5, #0b1419bf 25%, #17212700 66%), linear-gradient(0deg, #080f1388, transparent 35%)
+        }
+
+        h1 {
+            font-size: min(10.5vw, 17vh);
+            letter-spacing: -.035em;
+            line-height: .82;
+            color: #fff1d1;
+            margin: 20px 0 12px
+        }
+
+        h1 span {
+            display: block;
+            font-size: 1.48em
+        }
+
+        .sub {
+            color: #ffc16c;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font: clamp(17px, 2vw, 30px) Bar;
+            letter-spacing: .25em;
+            white-space: nowrap
+        }
+
+        .sub:before,
+        .sub:after {
+            content: '';
+            height: 2px;
+            width: 30px;
+            background: #df9d4e
+        }
+
+        small,
+        .tag {
+            font: 11px Mono;
+            letter-spacing: 1.5px;
+            color: #ffc16c;
+            text-transform: uppercase
+        }
+
+        .home p {
+            margin: 24px 0;
+            font: 14px/1.6 Mono;
+            color: #e3e2d9
+        }
+
+        .home button {
+            display: block;
+            width: min(300px, 80vw);
+            margin: 7px 0;
+            padding: 13px 18px;
+            font-size: 20px
+        }
+
+        .home button span {
+            float: right
+        }
+
+        footer {
+            position: absolute;
+            bottom: 4%;
+            right: 4%;
+            letter-spacing: 2px;
+            font-size: 11px
+        }
+
+        .scrim {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: #060e16a6;
+            pointer-events: auto
+        }
+
+        .panel {
+            width: min(860px, 95vw);
+            max-height: 92dvh;
+            overflow: auto;
+            background: #111c20f7;
+            border: 1px solid #adb7ae55;
+            border-top: 3px solid #e1a558;
+            padding: clamp(14px, 3vw, 34px);
+            box-shadow: 0 20px 70px #0007;
+            scrollbar-color: #876747 #142028
+        }
+
+        h2 {
+            font-size: clamp(30px, 4vw, 52px);
+            margin: 8px 0 14px
+        }
+
+        h3 {
+            font-size: 23px;
+            color: #fcc079;
+            margin: 18px 0 10px
+        }
+
+        p {
+            line-height: 1.6;
+            color: #ced8d6;
+            margin: 10px 0 16px
+        }
+
+        .row,
+        .grid,
+        .ctrl,
+        .tray {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(218px, 100%), 1fr));
+            align-items: stretch;
+            margin: 14px 0
+        }
+
+        .grid button {
+            font-size: 21px;
+            line-height: 1.1
+        }
+
+        em {
+            font: 12px/1.5 Mono;
+            color: #c6d1cd;
+            display: block;
+            margin-top: 6px;
+            text-transform: none;
+            letter-spacing: 0
+        }
+
+        b {
+            font-size: 21px;
+            letter-spacing: .5px
+        }
+
+        .right {
+            float: right
+        }
+
+        #fx {
+            pointer-events: none
+        }
+
+        .live #world {
+            cursor: none
+        }
+
+        #score,
+        #life,
+        #round,
+        #streak,
+        #tools,
+        .pauseBtn,
+        #msg,
+        .fireBtn {
+            position: absolute
+        }
+
+        #score,
+        #life,
+        #round,
+        #streak {
+            background: #0b161de0;
+            padding: 9px 15px;
+            border-left: 3px solid #efae54;
+            white-space: nowrap
+        }
+
+        #score,
+        #round,
+        #life,
+        .pauseBtn {
+            top: max(14px, env(safe-area-inset-top))
+        }
+
+        #score,
+        #streak {
+            left: max(16px, env(safe-area-inset-left))
+        }
+
+        #streak {
+            bottom: 18px
+        }
+
+        #score b,
+        #round b,
+        #streak b {
+            display: block;
+            font-size: 27px;
+            letter-spacing: 1px
+        }
+
+        #score b {
+            font-family: Mono;
+            font-size: 22px
+        }
+
+        #round {
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            border: 0;
+            border-top: 2px solid #efa955
+        }
+
+        #life {
+            right: 116px;
+            border: 0
+        }
+
+        #life div {
+            display: flex;
+            gap: 3px;
+            margin: 6px 0
+        }
+
+        #life i {
+            background: #426064;
+            display: block;
+            width: 12px;
+            height: 13px;
+            transform: skewX(-14deg)
+        }
+
+        #life i.lit {
+            background: #5ce5b7
+        }
+
+        .pauseBtn {
+            right: max(14px, env(safe-area-inset-right))
+        }
+
+        #tools {
+            display: flex;
+            bottom: max(18px, env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            gap: 3px;
+            pointer-events: auto
+        }
+
+        #tools button {
+            min-width: 105px;
+            text-align: center;
+            padding: 10px 13px;
+            font-size: 20px
+        }
+
+        #tools small {
+            display: block;
+            font-size: 10px;
+            margin-bottom: 4px;
+            letter-spacing: .5px
+        }
+
+        #tools .ready {
+            background: #983919
+        }
+
+        #msg {
+            bottom: 16%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: 70vw;
+            text-align: center;
+            pointer-events: none;
+            color: #fff3bf;
+            text-shadow: 0 2px 4px black;
+            font: 22px Bar;
+            letter-spacing: 1px
+        }
+
+        .fireBtn {
+            display: none;
+            right: max(22px, env(safe-area-inset-right));
+            bottom: max(22px, env(safe-area-inset-bottom));
+            border-radius: 50%;
+            background: #bd431eee;
+            border: 3px solid #ffca83;
+            font-size: 21px;
+            text-align: center;
+            width: 80px;
+            height: 80px;
+            touch-action: none
+        }
+
+        .touchMode .fireBtn {
+            display: block
+        }
+
+        .fireBtn:active {
+            background: #ffab4e
+        }
+
+        #ui button {
+            touch-action: manipulation
+        }
+
+        @media(max-height:560px), (max-width:880px) {
+            .home button {
+                font-size: 16px;
+                padding: 8px 13px
+            }
+
+            .home p {
+                font-size: 11px;
+                margin: 9px 0
+            }
+
+            h1 {
+                margin: 10px 0
+            }
+
+            .home {
+                left: 5vw
+            }
+
+            #score,
+            #life,
+            #round,
+            #streak {
+                padding: 5px 8px
+            }
+
+            #score,
+            #round,
+            #life,
+            .pauseBtn {
+                top: 6px
+            }
+
+            #score b,
+            #round b,
+            #streak b {
+                font-size: 17px
+            }
+
+            small {
+                font-size: 9px;
+                letter-spacing: .55px
+            }
+
+            #life i {
+                width: 8px;
+                height: 9px
+            }
+
+            #life {
+                right: 84px
+            }
+
+            .pauseBtn {
+                padding: 11px 8px;
+                font-size: 14px
+            }
+
+            #tools button {
+                padding: 7px 6px;
+                min-width: 80px;
+                font-size: 15px
+            }
+
+            #tools small {
+                font-size: 9px
+            }
+
+            #msg {
+                font-size: 16px;
+                bottom: 19%
+            }
+
+            .fireBtn {
+                height: 64px;
+                width: 64px;
+                padding: 0;
+                right: max(12px, env(safe-area-inset-right))
+            }
+
+            .panel {
+                font-size: 12px
+            }
+        }
+
+        @media(max-width:580px) {
+
+            #score,
+            #streak {
+                left: 7px
+            }
+
+            #round {
+                top: 56px;
+                padding: 5px 10px
+            }
+
+            #round b {
+                font-size: 18px
+            }
+
+            #life {
+                right: 76px
+            }
+
+            #score,
+            #life,
+            .pauseBtn {
+                top: max(9px, env(safe-area-inset-top))
+            }
+
+            #streak {
+                bottom: 85px
+            }
+
+            #tools {
+                left: 7px;
+                transform: none
+            }
+
+            #tools button {
+                min-width: 70px
+            }
+
+            #msg {
+                bottom: 22%;
+                font-size: 17px
+            }
+
+            .home {
+                left: 7vw
+            }
+
+            h1 {
+                font-size: 19vw
+            }
+
+            .home button {
+                padding: 14px
+            }
+
+            .home p {
+                margin: 22px 0
+            }
+
+            .shade {
+                background: linear-gradient(90deg, #080f13ee, #10191c33)
+            }
+        }
+
+        .home {
+            max-height: 95dvh;
+            overflow: auto
+        }
+
+        .radio {
+            padding: 16px;
+            border-left: 3px solid #55f0bf;
+            background: #223436;
+            margin: 14px 0
+        }
+
+        .radio small {
+            color: #67f7ca
+        }
+
+        .radio p {
+            margin: 10px 0 0;
+            font-size: clamp(14px, 2vw, 19px);
+            line-height: 1.5;
+            color: #fff6df
+        }
+
+        .panel button {
+            margin: 3px
+        }
+
+        .tip {
+            white-space: normal;
+            max-width: 82vw;
+            width: max-content;
+            font: 18px Bar;
+            margin-top: 4px
+        }
+
+        @media(max-height:680px) {
+            .home button {
+                padding: 7px 12px;
+                margin: 4px 0
+            }
+
+            .home p {
+                margin: 7px 0
+            }
+
+            h1 {
+                font-size: min(14vh, 80px)
+            }
+
+            .tip {
+                font-size: 15px;
+                max-width: 44vw
+            }
+        }
+
+        @media(max-height:445px) and (min-width:560px) {
+            .home {
+                width: 90vw;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                align-items: center;
+                column-gap: 15px
+            }
+
+            .home>* {
+                grid-column: 1
+            }
+
+            .home button {
+                grid-column: 2;
+                grid-row: auto
+            }
+
+            .home button:first-of-type {
+                grid-row: 1
+            }
+
+            .home button:nth-of-type(2) {
+                grid-row: 2
+            }
+
+            .home button:nth-of-type(3) {
+                grid-row: 3
+            }
+
+            .home button:nth-of-type(4) {
+                grid-row: 4
+            }
+
+            .home button:nth-of-type(5) {
+                grid-row: 5
+            }
+
+            .home h1 {
+                margin: 0;
+                font-size: 12vh
+            }
+
+            .home button {
+                width: 100%
+            }
+
+            .home .sub {
+                font-size: 17px
+            }
+        }
+
+        body .soundbox {
+            display: grid;
+            grid-template-columns: auto minmax(52px, 1fr) auto;
+            align-items: center;
+            gap: 6px;
+            width: min(300px, 80vw);
+            background: #0d191ee8;
+            padding: 8px;
+            margin-top: 8px;
+            border-left: 2px solid #55e3ba;
+            pointer-events: auto
+        }
+
+        body .soundbox button {
+            grid-column: auto !important;
+            grid-row: auto !important;
+            font-size: 16px;
+            width: auto;
+            margin: 0;
+            padding: 10px 8px
+        }
+
+        .soundbox input {
+            width: 100%;
+            accent-color: #59edc4;
+            touch-action: none
+        }
+
+        #meter {
+            grid-column: 1/-1;
+            font: 11px Mono;
+            color: #9effdd;
+            min-height: 15px
+        }
+
+        @media(max-height:445px) and (min-width:560px) {
+            body .home .soundbox {
+                grid-column: 1;
+                grid-row: 5;
+                width: 100%;
+                margin: 0
+            }
+
+            body .soundbox button {
+                font-size: 13px;
+                padding: 7px 5px
+            }
+        }
+
+        /* Responsive main menu */
+.home {
+    max-height: 96dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.home::-webkit-scrollbar {
+    display: none;
+}
+
+/* Desktop and laptop screens */
+@media (min-width: 881px) and (max-height: 900px) {
+
+    .home h1 {
+        font-size: min(9vw, 13vh);
+        margin: 12px 0 8px;
+    }
+
+    .home p {
+        margin: 12px 0;
+    }
+
+    .home button {
+        padding: 10px 16px;
+        margin: 5px 0;
+        font-size: 18px;
+    }
+
+    .home .soundbox {
+        margin-top: 6px;
+        padding: 6px;
+    }
+}
+    </style>
+</head>
+
+<body><canvas id="world" tabindex="-1"></canvas>
+    <div id="veil"></div>
+    <div id="dust"></div><canvas id="fx"></canvas>
+    <div id="ui">
+        <div class="home"><small>Northern Rail / 2087</small>
+            <h2>The Last Track</h2>
+            <p id="boot">Preparing the railway…</p>
+        </div>
+    </div>
+    <div id="msg"></div>
+    <script>window.addEventListener("error", () => { const hint = document.querySelector("#boot"); if (hint) hint.textContent = "Unable to load the 3D railway. Open this file in Chrome or Edge with graphics acceleration and WebGL 2 enabled." })</script>
+    <script>/*GAME*/</script>
+</body>
+
+</html>
